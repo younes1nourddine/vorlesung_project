@@ -1,15 +1,60 @@
-/* Programmieraufgabe (ca. 15 min): Kassenbon
+import java.util.ArrayList;
+import java.util.Scanner;
 
-Programmieraufgabe (ca. 25 min): Supermarktkasse
-1.  Lies mit einer do-while-Schleife so lange Preise (double) ein, bis 0 eingegeben wird.
-2.  Bei einem negativen Preis gibst du „ungültig“ aus und zählst ihn nicht (nutze continue), keine expliziten Angaben in den Aufgaben, ungültig
-3.  Merke dir Anzahl der Artikel, Summe und den teuersten Preis.
-4.  Rabatt: über 100 Euro 10 %, über 50 Euro 5 %, sonst keiner.
-5.  Lies danach die Zahlungsart ein (bar, karte, paypal) und reagiere mit einem switch. Bei karte kommt 1 % Gebühr auf den Endbetrag, bei unbekannter Eingabe gibst du „Unbekannte Zahlungsart“ aus.
-6.  Gib zum Schluss Anzahl, teuersten Artikel und Endbetrag aus.
-*/
+public class Main {
+    public static void main(String[] args) {
 
+        Player player = new Player("Held", 120, 12, 3);
 
+        // Räume erzeugen
+        Room spawn  = new NormalRoom("Spawn", "Ein dunkler Startraum.", 0);
+        NormalRoom goblin = new NormalRoom("Goblin-Raum", "Es stinkt nach Goblin.", 50);
+        NormalRoom armory = new NormalRoom("Waffenladen", "Rostige Schwerter an den Wänden.", 0);
+        Room boss = new BossRoom("Boss-Raum", "Eine riesige Halle.", new Enemy("Drache", 80, 10, 4));
 
-void main() {
+        // Gegner verteilen
+        for (int i = 1; i <= 3; i++) {
+            goblin.addEnemy(new Enemy("Goblin " + i, 20, 6, 1));
+        }
+        armory.addEnemy(new Enemy("Zombie 1", 30, 8, 2));
+        armory.addEnemy(new Enemy("Zombie 2", 30, 8, 2));
+
+        // Verbindungen (die Pfeile im Diagramm)
+        spawn.addExit(goblin);
+        spawn.addExit(armory);
+        goblin.addExit(armory);
+        armory.addExit(boss);
+
+        Scanner in = new Scanner(System.in);
+        Room current = spawn;
+
+        while (true) {
+            current.enter(player, in);
+
+            if (!player.isAlive()) {
+                System.out.println("\nGAME OVER");
+                break;
+            }
+            if (!current.canLeave()) {
+                continue;   // z. B. Rätsel noch nicht gelöst
+            }
+
+            ArrayList<Room> exits = current.getExits();
+            if (exits.isEmpty()) {
+                System.out.println("\nGewonnen! Gold: " + player.getGold());
+                break;
+            }
+
+            System.out.println("Wohin?");
+            for (int i = 0; i < exits.size(); i++) {
+                System.out.println("  " + (i + 1) + ") " + exits.get(i).getName());
+            }
+            int choice = in.nextInt();
+            if (choice >= 1 && choice <= exits.size()) {
+                current = exits.get(choice - 1);
+            } else {
+                System.out.println("Ungültige Eingabe.");
+            }
+        }
+    }
 }
