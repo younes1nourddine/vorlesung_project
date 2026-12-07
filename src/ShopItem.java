@@ -1,0 +1,21 @@
+public abstract class ShopItem {
+
+    private String name;
+    private int price;
+
+    public ShopItem(String name, int price) {
+        this.name = name;
+        this.price = price;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    // Was der Gegenstand beim Kauf bewirkt: legt jede Unterklasse selbst fest
+    public abstract void applyTo(Player player);
+}

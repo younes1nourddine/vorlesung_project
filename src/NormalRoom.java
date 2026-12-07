@@ -15,6 +15,8 @@ public class NormalRoom extends Room {
         return found;
     }
 
+
+
     @Override
     protected void onEnter(Player player, Scanner in) {
         if (gold > 0) {
